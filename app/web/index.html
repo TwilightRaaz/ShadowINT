@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0D1117">
+<title>ShadowINT</title>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230D1117'/><path d='M3 8h10M8 3v10' stroke='%2358A6FF' stroke-width='1.5'/><circle cx='8' cy='8' r='4.5' fill='none' stroke='%2330363D'/></svg>">
+</head>
+<body>
+
+<header id="strip">
+  <span id="brand">SHADOWINT</span><span class="dim">// termux</span>
+  <span id="strip-right">
+    <span id="sq" class="mono dim">R0·Q0</span>
+    <span id="store" class="mono dim">—</span>
+  </span>
+</header>
+
+<main id="stage">
+
+  <!-- RUN -->
+  <section id="view-run" class="view">
+    <textarea id="input" rows="4" spellcheck="false" autocapitalize="off"
+      placeholder="one target per line&#10;target.com · @handle · name@mail.com · 1.2.3.4"></textarea>
+    <div id="chips" class="chips">
+      <button class="chip on" data-mode="auto">AUTO</button>
+      <button class="chip" data-mode="domain">DOMAIN</button>
+      <button class="chip" data-mode="user">USER</button>
+      <button class="chip" data-mode="email">EMAIL</button>
+      <button class="chip" id="chip-image">IMAGE</button>
+    </div>
+    <button id="go">RUN</button>
+    <div class="sec">ACTIVE</div>
+    <div id="active-list" class="list"><div class="empty">nothing running</div></div>
+    <div class="sec">RECENT</div>
+    <div id="recent-list" class="list"><div class="empty">no jobs yet</div></div>
+  </section>
+
+  <!-- QUEUE -->
+  <section id="view-queue" class="view" hidden>
+    <div class="sec">QUEUE · <span id="q-conc" class="mono">4 slots</span></div>
+    <div id="queue-list" class="list"><div class="empty">empty</div></div>
+  </section>
+
+  <!-- GRAPH -->
+  <section id="view-graph" class="view view-fill" hidden>
+    <div id="cy"></div>
+    <div id="graph-meta" class="mono dim">0 nodes</div>
+    <div id="graph-tools">
+      <button class="gbtn" id="btn-export">EXPORT</button>
+      <button class="gbtn" id="btn-reload">RELOAD</button>
+    </div>
+    <div id="graph-hint">results land here — tap EXPORT for Gephi JSON</div>
+  </section>
+
+  <!-- LAB -->
+  <section id="view-lab" class="view" hidden>
+    <div class="lab-bar">
+      <span class="sec" style="margin:0">IMAGES <span id="lab-count" class="mono">0</span></span>
+      <span class="lab-actions">
+        <button class="gbtn" id="btn-fp">FP:OFF</button>
+        <button class="gbtn" id="btn-register" hidden>REGISTER</button>
+        <button class="gbtn" id="btn-upload">UPLOAD</button>
+      </span>
+    </div>
+    <div id="lab-grid" class="lab-grid"><div class="empty">no images</div></div>
+    <div id="lab-hint" class="dim" hidden>select ≥2 images to register a camera fingerprint</div>
+  </section>
+
+</main>
+
+<!-- TABS -->
+<nav id="tabs">
+  <button class="tab on" data-tab="run">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+    <span>RUN</span>
+  </button>
+  <button class="tab" data-tab="queue">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="20" cy="18" r="1.6"/></svg>
+    <span>QUEUE</span>
+  </button>
+  <button class="tab" data-tab="graph">
+    <svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8 8.5l2.5 6M16 8.5l-2.5 6M8.5 7h7"/></svg>
+    <span>GRAPH</span>
+  </button>
+  <button class="tab" data-tab="lab">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="1.8"/><path d="M3 16l5-4 4 3 3-2 6 4"/></svg>
+    <span>LAB</span>
+  </button>
+</nav>
+
+<!-- RESULTS overlay -->
+<section id="ov-results" class="overlay" hidden>
+  <header class="ov-head">
+    <button class="back" id="res-back">‹</button>
+    <span id="res-title" class="mono">—</span>
+    <span id="res-state" class="mono dim"></span>
+  </header>
+  <div id="res-prog" class="prog"><i></i></div>
+  <div id="res-body" class="ov-body"></div>
+</section>
+
+<!-- LAB DETAIL overlay -->
+<section id="ov-lab" class="overlay" hidden>
+  <header class="ov-head">
+    <button class="back" id="lab-back">‹</button>
+    <span id="lab-title" class="mono">—</span>
+    <span id="lab-sub" class="mono dim"></span>
+  </header>
+  <div class="ov-body">
+    <div id="lab-imgwrap">
+      <img id="lab-img" alt="">
+      <div id="lab-imgnote" class="mono" hidden>ELA not computed yet</div>
+    </div>
+    <div class="seg" id="lab-seg">
+      <button class="on" data-kind="orig">ORIG</button>
+      <button data-kind="ela">ELA</button>
+    </div>
+    <div class="sec">READOUT</div>
+    <table class="kv" id="lab-readout"></table>
+    <div class="sec">FINDINGS</div>
+    <div id="lab-findings"></div>
+  </div>
+</section>
+
+<!-- NODE sheet -->
+<div id="scrim"></div>
+<section id="sheet-node" class="sheet">
+  <div class="sheet-head"><span id="node-head">ENTITY</span><button class="x" data-close>✕</button></div>
+  <div class="sheet-body" id="node-body"></div>
+</section>
+
+<!-- EXPORT sheet -->
+<section id="sheet-export" class="sheet">
+  <div class="sheet-head"><span>EXPORT GRAPH</span><button class="x" data-close>✕</button></div>
+  <div class="sheet-body">
+    <div class="exp-row" data-exp="gephi"><b>Gephi JSON</b><span class="dim">nodes + edges — import in Gephi Lite</span></div>
+    <div class="exp-row" data-exp="nodes"><b>Nodes CSV</b><span class="dim">id, label, type</span></div>
+    <div class="exp-row" data-exp="edges"><b>Edges CSV</b><span class="dim">source, target, rel</span></div>
+    <div class="exp-row" data-exp="findings"><b>Findings JSON</b><span class="dim">every finding, with source job</span></div>
+  </div>
+</section>
+
+<input id="file-input" type="file" accept="image/jpeg,image/png" multiple hidden>
+<div id="toast" hidden></div>
+
+<script src="/static/vendor/cytoscape.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Optional extras — attempted at startup, skipped with backup path on failure.
+maigret
+holehe

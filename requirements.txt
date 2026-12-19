@@ -1,0 +1,9 @@
+# ShadowINT core — ALL pure-Python or Termux-prebuilt. No Rust, no compilers
+# needed for these (numpy/pillow come from `pkg`, see setup/ensure_deps.sh).
+starlette>=0.40
+uvicorn>=0.32
+websockets>=12
+aiosqlite>=0.20
+httpx>=0.27
+dnspython>=2.6
+python-multipart>=0.0.9
